@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>QQ Touch Unlock</title>
+
+<style>
+html,body{
+  margin:0;
+  padding:0;
+  background:black;
+  color:white;
+  overflow:hidden;
+  font-family:sans-serif;
+}
+
+#btn{
+  position:fixed;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  font-size:28px;
+  padding:20px 40px;
+  background:white;
+  color:black;
+  border-radius:10px;
+}
+
+#info{
+  position:fixed;
+  top:10px;
+  left:10px;
+  display:none;
+}
+
+#fix{
+  position:fixed;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  font-size:48px;
+  display:none;
+}
+</style>
+</head>
+
+<body>
+
+<a id="btn" href="?start=1">点击开始</a>
+<div id="info"></div>
+<div id="fix">+</div>
+
+<script>
+const params = new URLSearchParams(location.search);
+const unlocked = params.get("start") === "1";
+
+const btn = document.getElementById("btn");
+const info = document.getElementById("info");
+const fix  = document.getElementById("fix");
+
+let trial = 0;
+const TOTAL = 8;
+let down = false;
+let recording = false;
+let lastX = null;
+let count = 0;
+
+if (unlocked) {
+  btn.style.display = "none";
+  info.style.display = "block";
+  startTrial();
+}
+
+function startTrial(){
+  trial++;
+  count = 0;
+  recording = false;
+  lastX = null;
+  info.textContent = `Trial ${trial}/${TOTAL}`;
+  fix.style.display = "block";
+}
+
+document.addEventListener("touchstart", e=>{
+  if(!unlocked) return;
+  const t=e.touches[0];
+  down=true;
+  lastX=t.clientX;
+},{passive:true});
+
+document.addEventListener("touchmove", e=>{
+  if(!down) return;
+  const t=e.touches[0];
+  const dx=t.clientX-lastX;
+  if(!recording && Math.abs(dx)>15){
+    recording=true;
+    fix.style.display="none";
+  }
+  if(!recording) return;
+  count++;
+  lastX=t.clientX;
+  if(count>=8){
+    down=false;
+    if(trial<TOTAL) startTrial();
+    else info.textContent="完成";
+  }
+},{passive:true});
+
+document.addEventListener("touchend", ()=>{down=false;});
+</script>
+
+</body>
+</html>
